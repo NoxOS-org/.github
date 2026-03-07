@@ -26,3 +26,17 @@ Issues and pull requests are welcome in each repository.
 
 - Organization: [github.com/Nox-OS](https://github.com/Nox-OS)
 - Discussions/Issues: open them in the relevant repository.
+
+## Installer Workflow
+
+This repo includes `.github/workflows/build-installer.yml` to generate a production installer from the latest releases of:
+
+- NoxOS
+- NoxOS-Gateway
+- NoxOS-UserService
+- NoxOS-LocalStorage
+- NoxOS-MessageBus
+- NoxOS-AppManagement
+
+Set repository secret `GET_REPO_TOKEN` (PAT with repo write access to `Nox-OS/get`), then run the workflow manually.
+It publishes `install.sh`, `update.sh`, and `uninstall.sh` into the `Nox-OS/get` target branch.

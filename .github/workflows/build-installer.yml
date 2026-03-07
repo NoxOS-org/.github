@@ -1,0 +1,83 @@
+name: Build Installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish generated scripts to Nox-OS/get"
+        type: boolean
+        default: true
+      target_branch:
+        description: "Target branch in Nox-OS/get"
+        required: true
+        default: "pre-release"
+      installer_org:
+        description: "GitHub org owner for component repos"
+        required: true
+        default: "Nox-OS"
+
+permissions:
+  contents: read
+
+jobs:
+  build-installer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate installer scripts
+        run: ./scripts/build-installer.sh
+        env:
+          ORG: ${{ github.event.inputs.installer_org || 'Nox-OS' }}
+          OUT_DIR: dist
+          INSTALL_REF: ${{ github.event.inputs.target_branch || 'pre-release' }}
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: noxos-installer-scripts
+          path: dist/
+
+      - name: Publish to Nox-OS/get
+        if: ${{ github.event.inputs.publish == 'true' || github.event.inputs.publish == true }}
+        env:
+          GET_REPO_TOKEN: ${{ secrets.GET_REPO_TOKEN }}
+          TARGET_BRANCH: ${{ github.event.inputs.target_branch || 'pre-release' }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${GET_REPO_TOKEN:-}" ]]; then
+            echo "GET_REPO_TOKEN is required to publish installer scripts." >&2
+            exit 1
+          fi
+
+          repo_url="https://x-access-token:${GET_REPO_TOKEN}@github.com/Nox-OS/get.git"
+          work_dir="$(mktemp -d)"
+          trap 'rm -rf "${work_dir}"' EXIT
+
+          git clone "${repo_url}" "${work_dir}/get"
+          cd "${work_dir}/get"
+
+          git fetch origin --prune
+          if git show-ref --verify --quiet "refs/remotes/origin/${TARGET_BRANCH}"; then
+            git checkout -B "${TARGET_BRANCH}" "origin/${TARGET_BRANCH}"
+          else
+            git checkout -B "${TARGET_BRANCH}" origin/main
+          fi
+
+          cp "${GITHUB_WORKSPACE}/dist/install.sh" ./install.sh
+          cp "${GITHUB_WORKSPACE}/dist/update.sh" ./update.sh
+          cp "${GITHUB_WORKSPACE}/dist/uninstall.sh" ./uninstall.sh
+          chmod +x install.sh update.sh uninstall.sh
+
+          git config user.name "noxos-bot"
+          git config user.email "noxos-bot@users.noreply.github.com"
+          git add install.sh update.sh uninstall.sh
+          if git diff --staged --quiet; then
+            echo "No installer changes to publish."
+            exit 0
+          fi
+
+          git commit -m "chore(installer): publish generated installer scripts"
+          git push origin "${TARGET_BRANCH}"
+
