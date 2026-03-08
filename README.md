@@ -40,4 +40,4 @@ Issues and pull requests are welcome in every repository.
 
 - Organization: [github.com/Nox-OS](https://github.com/Nox-OS)
 - Website: [nox-os.github.io/public-page](https://nox-os.github.io/public-page)
-- Discussions: [github.com/Nox-OS/NoxOS/discussions](https://github.com/Nox-OS/NoxOS/discussions)
+- Discussions: [github.com/Nox-OS/NoxOS-Core/discussions](https://github.com/Nox-OS/NoxOS-Core/discussions)
