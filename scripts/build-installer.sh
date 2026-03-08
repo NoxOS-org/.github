@@ -11,7 +11,7 @@ components=(
   "NoxOS-LocalStorage:noxos-local-storage"
   "NoxOS-MessageBus:noxos-message-bus"
   "NoxOS-AppManagement:noxos-app-management"
-  "NoxOS:noxos"
+  "NoxOS-Core:noxos"
 )
 
 arches=(amd64 arm64 arm-7 riscv64)
@@ -123,7 +123,7 @@ component_order=(
   "NoxOS-LocalStorage"
   "NoxOS-MessageBus"
   "NoxOS-AppManagement"
-  "NoxOS"
+  "NoxOS-Core"
 )
 
 require_cmd() {
